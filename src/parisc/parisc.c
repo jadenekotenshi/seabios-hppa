@@ -1521,13 +1521,16 @@ int __VISIBLE parisc_iodc_ENTRY_IO(unsigned int *arg)
                     // read one block at least.
                     if (bytes_requested && (bytes_requested < disk_op.drive_fl->blksize))
                         bytes_requested = disk_op.drive_fl->blksize;
-                    /* reqsize must be multiple of 2K */
-                    if (bytes_requested & (FW_BLOCKSIZE-1))
+                    /*
+                     * The spec wants size and medium start in multiples of 2K.
+                     * The NeXTSTEP 3.3 boot loader reads single 1K fragments of
+                     * its file system, so take any multiple of the block size.
+                     */
+                    if (bytes_requested % disk_op.drive_fl->blksize)
                         return PDC_INVALID_ARG;
                     /* reqsize must not be bigger than maxsize */
                     // if (bytes_requested > ARG8) return PDC_INVALID_ARG;
-                    /* medium start must be 2K aligned */
-                    if (ARG5 & (FW_BLOCKSIZE-1))
+                    if (ARG5 % disk_op.drive_fl->blksize)
                         return PDC_INVALID_ARG;
 #if PDC_VERY_STRICT
                     /* If we are strict, a 715 may not be able to boot from some ODE CD-ROMS. */
